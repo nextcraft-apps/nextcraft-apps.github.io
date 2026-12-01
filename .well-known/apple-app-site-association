@@ -1,0 +1,13 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appID": "9XPV5KTZA5.com.nextcraft.wobblo.ios",
+        "appIDs": ["9XPV5KTZA5.com.nextcraft.wobblo.ios"],
+        "paths": ["/wobblo/c/*", "/wobblo/c"],
+        "components": [{ "/": "/wobblo/c/*" }, { "/": "/wobblo/c" }]
+      }
+    ]
+  }
+}

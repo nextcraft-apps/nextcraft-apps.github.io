@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Wobblo challenge</title>
+<meta name="description" content="A friend challenges you to beat their score in Wobblo, on the same pieces.">
+<meta name="robots" content="noindex">
+<style>
+  :root {
+    --night: #0a1250;
+    --ocean: #1c35b8;
+    --sky: #3f7dff;
+    --ink: #fff6e9;
+    --dim: rgba(255, 246, 233, .72);
+    --gold: #ffd23f;
+    --red: #ff4d6d;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(120% 70% at 50% 30%, #4a86ff 0%, var(--ocean) 55%, var(--night) 100%) fixed;
+    color: var(--ink);
+    font: 600 17px/1.5 "Trebuchet MS", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+  }
+  main { width: 100%; max-width: 420px; text-align: center; }
+  .brand { font-size: 15px; color: var(--dim); letter-spacing: .04em; }
+  h1 { font-size: 34px; line-height: 1.1; margin: 10px 0 6px; text-wrap: balance; }
+  .score { color: var(--gold); font-size: 22px; margin: 0; }
+  .same { color: var(--dim); margin: 2px 0 22px; }
+  .code {
+    font: 800 30px/1 ui-monospace, Consolas, monospace;
+    letter-spacing: .08em;
+    background: rgba(0, 0, 40, .35);
+    border: 1px solid rgba(255, 255, 255, .18);
+    border-radius: 18px;
+    padding: 16px 10px;
+    margin: 0 0 10px;
+    user-select: all;
+  }
+  button, .store {
+    display: block;
+    width: 100%;
+    border: 0;
+    border-radius: 18px;
+    padding: 15px 18px;
+    margin: 10px 0;
+    font: 800 19px/1.2 inherit;
+    color: var(--ink);
+    text-decoration: none;
+    cursor: pointer;
+  }
+  button { background: rgba(255, 255, 255, .14); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); }
+  .play { background: linear-gradient(#ff7d96, var(--red)); box-shadow: 0 5px 0 #c92445; }
+  .apple { background: linear-gradient(#5f9bff, #3a86ff); box-shadow: 0 5px 0 #1f5bd0; }
+  .hint { color: var(--dim); font-size: 15px; margin-top: 18px; }
+  .bad h1 { font-size: 28px; }
+  button:focus-visible, .store:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+</style>
+</head>
+<body>
+<main id="page">
+  <div class="brand">Wobblo: Block Puzzle Blast</div>
+  <h1 id="who">A friend challenges you!</h1>
+  <p class="score" id="score"></p>
+  <p class="same">Same pieces. Can you beat it?</p>
+  <div class="code" id="code" aria-label="Challenge code"></div>
+  <button type="button" id="copy">Copy the code</button>
+  <a class="store play" id="google" href="https://play.google.com/store/apps/details?id=com.nextcraft.wobblo">Get it on Google Play</a>
+  <a class="store apple" id="apple" href="https://apps.apple.com/app/id6840406768">Download on the App Store</a>
+  <p class="hint" id="hint">Already have Wobblo? Open it, tap Challenges, and paste the code.</p>
+</main>
+<script>
+  // The code holds the mode, the challenge number, the score and a check
+  // value, written in 12 letters that never look alike.
+  const ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+
+  function stableHash(text) {
+    let hash = 0x811C9DC5;
+    for (let i = 0; i < text.length; i++) {
+      hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193) >>> 0;
+    }
+    return hash >>> 0;
+  }
+
+  function decode(text) {
+    const plain = (text || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (plain.length !== 12) return null;
+    let value = 0n;
+    for (const letter of plain) {
+      const digit = ALPHABET.indexOf(letter);
+      if (digit < 0) return null;
+      value = value * 31n + BigInt(digit);
+    }
+    const check = Number(value & 0xFFn); value >>= 8n;
+    const score = Number(value & 0xFFFFFFn); value >>= 24n;
+    const number = Number(value & 0xFFFFFFn); value >>= 24n;
+    const mode = Number(value & 1n);
+    const version = Number(value >> 1n);
+    if (version !== 1 || (stableHash(`${version}.${mode}.${number}.${score}`) & 0xFF) !== check) return null;
+    return { code: `${plain.slice(0, 4)}-${plain.slice(4, 8)}-${plain.slice(8)}`, mode: mode ? 'Blitz' : 'Classic', score };
+  }
+
+  const params = new URLSearchParams(location.search);
+  const found = decode(params.get('k'));
+  const name = (params.get('n') || '').trim().slice(0, 16);
+  if (!found) {
+    document.getElementById('page').classList.add('bad');
+    document.getElementById('who').textContent = "This challenge link doesn't work";
+    document.getElementById('score').textContent = '';
+    document.querySelector('.same').textContent = 'Ask your friend to send it again.';
+    document.getElementById('code').remove();
+    document.getElementById('copy').remove();
+    document.getElementById('hint').remove();
+  } else {
+    document.getElementById('who').textContent = `${name || 'A friend'} challenges you!`;
+    document.getElementById('score').textContent = found.score > 0
+      ? `${found.score.toLocaleString('en-US')} in ${found.mode}` : `A ${found.mode} challenge`;
+    document.getElementById('code').textContent = found.code;
+    // Google Play hands the code to the game on its first start.
+    const referrer = `challenge=${found.code}` + (name ? `&n=${name}` : '');
+    document.getElementById('google').href =
+      'https://play.google.com/store/apps/details?id=com.nextcraft.wobblo&referrer=' + encodeURIComponent(referrer);
+    document.getElementById('copy').addEventListener('click', async (event) => {
+      const button = event.currentTarget;
+      try {
+        await navigator.clipboard.writeText(found.code);
+        button.textContent = 'Copied';
+      } catch (error) {
+        const range = document.createRange();
+        range.selectNodeContents(document.getElementById('code'));
+        const selection = getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        button.textContent = 'Selected: copy it';
+      }
+    });
+  }
+</script>
+</body>
+</html>
