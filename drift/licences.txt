@@ -1,4 +1,4 @@
-Licence notices of the open-source software in Drift: Sleep Sounds & Focus
+Licence notices of the open-source software in Drift: Sleep Sound & Tracker
 
 abseil-cpp
 
