@@ -48,10 +48,15 @@
     border-radius: 18px;
     padding: 15px 18px;
     margin: 10px 0;
-    font: 600 16px/1.2 inherit;
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 1.2;
     text-align: center;
     text-decoration: none;
   }
+  /* .button sets display, so hidden buttons need this to stay hidden. */
+  [hidden] { display: none !important; }
   .open { background: var(--accent); color: var(--on-accent); }
   .store { background: var(--card); color: var(--ink); }
   .hint { color: var(--dim); font-size: 14px; margin-top: 16px; }
@@ -119,14 +124,20 @@
       seen.add(id);
       sounds.push({ id, name: Object.prototype.hasOwnProperty.call(NAMES, id) ? NAMES[id] : null });
     }
-    let name = typeof json.n === 'string' ? json.n.replace(/[\u0000-\u001F\u007F]/g, ' ').trim() : '';
+    let name = typeof json.n === 'string' ? json.n.replace(/[\u0000-\u001F\u007F-\u009F\u2028\u2029\u202A-\u202E\u2066-\u2069]/g, ' ').trim() : '';
     name = Array.from(name).slice(0, 40).join('').trim() || 'Shared mix';
     return { name, sounds, living: json.lv === 1 || json.lv === true, code: c };
   }
 
   function codeFromAddress() {
     const params = new URLSearchParams(location.search);
-    return params.get('m') || decodeURIComponent(location.hash.replace(/^#/, ''));
+    let hash = '';
+    try {
+      hash = decodeURIComponent(location.hash.replace(/^#/, ''));
+    } catch (e) {
+      hash = ''; // a broken %-escape: no code
+    }
+    return params.get('m') || hash;
   }
 
   function openLink(code) {
