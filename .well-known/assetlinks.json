@@ -1,12 +1,26 @@
 [
   {
-    "relation": ["delegate_permission/common.handle_all_urls"],
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
     "target": {
       "namespace": "android_app",
       "package_name": "com.nextcraft.wobblo",
       "sha256_cert_fingerprints": [
         "FF:70:55:3C:DB:68:3E:6E:73:89:28:8E:68:1C:D7:66:4B:A0:99:9E:6C:47:43:FC:BD:76:42:5D:32:48:8F:FF",
         "C9:E0:5B:4E:76:5F:60:B5:7A:01:2F:A7:CA:22:C0:1D:71:04:14:F7:DF:82:CA:8B:BD:41:8F:92:FC:83:C2:FE"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.nextcraft.drift",
+      "sha256_cert_fingerprints": [
+        "2C:A1:F8:74:46:A3:23:5B:01:F0:3B:C3:48:20:14:9F:F8:08:66:60:09:62:59:E7:97:2D:AA:5D:43:31:19:ED"
       ]
     }
   }

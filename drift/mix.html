@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Drift mix</title>
+<meta name="description" content="A friend shared a calm sound mix from Drift: Sleep Sounds &amp; Focus. Open it in Drift to hear it.">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Drift">
+<meta property="og:title" content="A Drift mix">
+<meta property="og:description" content="Tap to open this sound mix in Drift: Sleep Sounds &amp; Focus.">
+<style>
+  :root {
+    --bg: #171A24;
+    --card: #1F2331;
+    --raised: #2B3043;
+    --ink: #ECEEF6;
+    --dim: #9CA2B8;
+    --faint: #666E88;
+    --accent: #9BA6FF;
+    --on-accent: #161936;
+    --warning: #FFB454;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--ink);
+    font: 500 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 18px;
+  }
+  main { width: 100%; max-width: 420px; }
+  .brand { color: var(--accent); font-weight: 600; font-size: 15px; letter-spacing: .02em; }
+  h1 { font-size: 29px; line-height: 1.2; font-weight: 600; letter-spacing: -.4px; margin: 14px 0 2px; overflow-wrap: anywhere; }
+  .count { color: var(--dim); font-size: 14px; margin: 0 0 18px; }
+  .sounds { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; padding: 0; list-style: none; }
+  .sounds li { background: var(--card); border-radius: 20px; padding: 7px 14px; font-size: 14px; color: var(--ink); }
+  .sounds li.unknown { color: var(--faint); }
+  .button {
+    display: block;
+    width: 100%;
+    border-radius: 18px;
+    padding: 15px 18px;
+    margin: 10px 0;
+    font: 600 16px/1.2 inherit;
+    text-align: center;
+    text-decoration: none;
+  }
+  .open { background: var(--accent); color: var(--on-accent); }
+  .store { background: var(--card); color: var(--ink); }
+  .hint { color: var(--dim); font-size: 14px; margin-top: 16px; }
+  .bad h1 { font-size: 24px; }
+  .bad .count { color: var(--warning); }
+  .button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  footer { margin-top: 36px; font-size: 13px; }
+  footer a { color: var(--faint); margin-right: 14px; }
+</style>
+</head>
+<body>
+<main id="page">
+  <div class="brand">Drift: Sleep Sounds &amp; Focus</div>
+  <h1 id="name">A Drift mix</h1>
+  <p class="count" id="count"></p>
+  <ul class="sounds" id="sounds"></ul>
+  <a class="button open" id="open" href="#">Open in Drift</a>
+  <a class="button store" id="google" href="https://play.google.com/store/apps/details?id=com.nextcraft.drift">Get it on Google Play</a>
+  <a class="button store" id="apple" href="#" hidden>Download on the App Store</a>
+  <p class="hint" id="hint">No Drift yet? Get it, then come back and tap Open in Drift.</p>
+  <footer><a href="support.html">Help</a><a href="terms.html">Terms of Use</a><a href="privacy.html">Privacy</a></footer>
+</main>
+<script>
+  // The App Store link, once Drift is on the App Store (the button stays hidden until then).
+  const APP_STORE_URL = '';
+  const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.nextcraft.drift';
+
+  // The names of Drift's sounds, by id (assets/sounds/sounds.json).
+  const NAMES = {
+    light_rain: 'Light rain', heavy_rain: 'Heavy rain', rain_on_roof: 'Rain on a roof',
+    rain_on_window: 'Rain on a window', thunderstorm: 'Thunderstorm', distant_thunder: 'Distant thunder',
+    ocean_waves: 'Ocean waves', stream: 'Stream', river: 'River', waterfall: 'Waterfall', ocean_rough: 'Rough sea',
+    wind: 'Wind', wind_in_trees: 'Wind in trees', fireplace: 'Fireplace', campfire: 'Campfire',
+    wind_strong: 'Strong wind', fireplace_roaring: 'Roaring fire', white_noise: 'White noise',
+    pink_noise: 'Pink noise', brown_noise: 'Brown noise', fan: 'Fan', air_conditioner: 'Air conditioner',
+    clock_ticking: 'Clock ticking', train_ride: 'Train ride', crickets: 'Crickets', frogs: 'Frogs',
+    night_forest: 'Night forest', birds_at_dawn: 'Birds at dawn', heartbeat: 'Heartbeat', womb: 'Womb',
+    shush: 'Shush', hair_dryer: 'Hair dryer', vacuum: 'Vacuum cleaner', lullaby_brahms: "Brahms' lullaby",
+    lullaby_twinkle: 'Twinkle, twinkle', lullaby_rockabye: 'Rock-a-bye baby', music_warm_pads: 'Warm pads',
+    music_slow_keys: 'Slow keys', music_music_box: 'Music box', music_night_drone: 'Night drone',
+  };
+
+  // The code is base64url of {"v":1,"n":name,"lv":1,"l":[[id, volume, azimuth, distance, tone, intensity], …]}
+  // (lib/data/share_code.dart in the app). Anything else gives null.
+  function decodeMix(code) {
+    if (typeof code !== 'string') return null;
+    const c = code.trim();
+    if (!c || c.length > 2000 || !/^[A-Za-z0-9_-]+={0,2}$/.test(c)) return null;
+    let json;
+    try {
+      let b64 = c.replace(/=+$/, '').replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      const bytes = Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0));
+      json = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+    } catch (e) {
+      return null;
+    }
+    if (!json || typeof json !== 'object' || json.v !== 1 || !Array.isArray(json.l)) return null;
+    const sounds = [];
+    const seen = new Set();
+    for (const entry of json.l.slice(0, 32)) {
+      if (!Array.isArray(entry) || typeof entry[0] !== 'string') continue;
+      const id = entry[0];
+      if (seen.has(id) || sounds.length >= 8) continue;
+      seen.add(id);
+      sounds.push({ id, name: Object.prototype.hasOwnProperty.call(NAMES, id) ? NAMES[id] : null });
+    }
+    let name = typeof json.n === 'string' ? json.n.replace(/[\u0000-\u001F\u007F]/g, ' ').trim() : '';
+    name = Array.from(name).slice(0, 40).join('').trim() || 'Shared mix';
+    return { name, sounds, living: json.lv === 1 || json.lv === true, code: c };
+  }
+
+  function codeFromAddress() {
+    const params = new URLSearchParams(location.search);
+    return params.get('m') || decodeURIComponent(location.hash.replace(/^#/, ''));
+  }
+
+  function openLink(code) {
+    if (/Android/i.test(navigator.userAgent)) {
+      // Opens Drift by its package (or Google Play when it is not installed).
+      return 'intent://mix/' + code + '#Intent;scheme=drift;package=com.nextcraft.drift;S.browser_fallback_url='
+        + encodeURIComponent(PLAY_URL) + ';end';
+    }
+    return 'drift://mix/' + code;
+  }
+
+  if (typeof document !== 'undefined') {
+    const mix = decodeMix(codeFromAddress());
+    if (APP_STORE_URL) {
+      const apple = document.getElementById('apple');
+      apple.href = APP_STORE_URL;
+      apple.hidden = false;
+    }
+    if (!mix) {
+      document.getElementById('page').classList.add('bad');
+      document.getElementById('name').textContent = "This mix link doesn't work";
+      document.getElementById('count').textContent = 'Ask your friend to send it again.';
+      document.getElementById('sounds').remove();
+      document.getElementById('open').remove();
+      document.getElementById('hint').remove();
+    } else {
+      document.title = mix.name + ' · a Drift mix';
+      document.getElementById('name').textContent = mix.name;
+      const n = mix.sounds.length;
+      document.getElementById('count').textContent =
+        (n === 1 ? '1 sound' : n + ' sounds') + (mix.living ? ' · Living' : '');
+      const list = document.getElementById('sounds');
+      for (const s of mix.sounds) {
+        const li = document.createElement('li');
+        li.textContent = s.name || 'A newer sound';
+        if (!s.name) li.className = 'unknown';
+        list.appendChild(li);
+      }
+      document.getElementById('open').href = openLink(mix.code);
+    }
+  }
+
+  if (typeof module !== 'undefined') module.exports = { decodeMix, openLink };
+</script>
+</body>
+</html>

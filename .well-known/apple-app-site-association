@@ -4,9 +4,35 @@
     "details": [
       {
         "appID": "9XPV5KTZA5.com.nextcraft.wobblo.ios",
-        "appIDs": ["9XPV5KTZA5.com.nextcraft.wobblo.ios"],
-        "paths": ["/wobblo/c/*", "/wobblo/c"],
-        "components": [{ "/": "/wobblo/c/*" }, { "/": "/wobblo/c" }]
+        "appIDs": [
+          "9XPV5KTZA5.com.nextcraft.wobblo.ios"
+        ],
+        "paths": [
+          "/wobblo/c/*",
+          "/wobblo/c"
+        ],
+        "components": [
+          {
+            "/": "/wobblo/c/*"
+          },
+          {
+            "/": "/wobblo/c"
+          }
+        ]
+      },
+      {
+        "appID": "9XPV5KTZA5.com.nextcraft.drift.ios",
+        "appIDs": [
+          "9XPV5KTZA5.com.nextcraft.drift.ios"
+        ],
+        "paths": [
+          "/drift/mix.html"
+        ],
+        "components": [
+          {
+            "/": "/drift/mix.html"
+          }
+        ]
       }
     ]
   }
